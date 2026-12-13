@@ -1,3 +1,4 @@
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils import timezone
@@ -7,6 +8,11 @@ from events.models import Event
 from decimal import Decimal
 from django.db import IntegrityError
 from django.db import transaction
+
+
+# ==============================
+# EVENT MODEL TESTS
+# ==============================
 
 class EventModelTest(TestCase):
 
@@ -50,14 +56,17 @@ class EventModelTest(TestCase):
                     available_seats=60
                 )
 
-from rest_framework.test import APIClient
 
+# ==============================
+# EVENT LIST API TESTS
+# ==============================
 
 class EventListAPITest(TestCase):
 
     def setUp(self):
         self.client = APIClient()
         self.url = '/api/events/'
+
         Event.objects.create(
             event_code="EVT101",
             name="Python Conference",
@@ -83,7 +92,6 @@ class EventListAPITest(TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
-
         self.assertEqual(len(response.data), 1)
 
         self.assertEqual(
@@ -91,11 +99,18 @@ class EventListAPITest(TestCase):
             'Python Conference'
         )
 
+
+# ==============================
+# EVENT SEARCH API TESTS
+# ==============================
+
 class EventSearchAPITest(TestCase):
 
     def setUp(self):
         self.client = APIClient()
-        self.url = '/api/events/search'
+
+        # Corrected URL: trailing slash added
+        self.url = '/api/events/search/'
 
         Event.objects.create(
             event_code="EVT201",
@@ -126,6 +141,7 @@ class EventSearchAPITest(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data), 1)
+
         self.assertEqual(
             response.data[0]['name'],
             'Python Conference'
@@ -140,6 +156,7 @@ class EventSearchAPITest(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data), 1)
+
         self.assertEqual(
             response.data[0]['name'],
             'Music Festival'
@@ -157,6 +174,7 @@ class EventSearchAPITest(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data), 1)
+
         self.assertEqual(
             response.data[0]['name'],
             'Python Conference'
@@ -204,6 +222,10 @@ class EventSearchAPITest(TestCase):
         )
 
 
+# ==============================
+# ADMIN EVENT CREATE TESTS
+# ==============================
+
 class AdminEventCreateTest(TestCase):
 
     def setUp(self):
@@ -223,7 +245,9 @@ class AdminEventCreateTest(TestCase):
             'name': 'Python Conference',
             'venue': 'Pune',
             'category': 'conference',
-            'date_time': (timezone.now() + timedelta(days=10)).isoformat(),
+            'date_time': (
+                timezone.now() + timedelta(days=10)
+            ).isoformat(),
             'ticket_price': '500.00',
             'available_seats': 100
         }
@@ -233,6 +257,10 @@ class AdminEventCreateTest(TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(Event.objects.count(), 1)
 
+
+# ==============================
+# REGULAR USER CREATE TESTS
+# ==============================
 
 class RegularUserEventCreateTest(TestCase):
 
@@ -252,7 +280,9 @@ class RegularUserEventCreateTest(TestCase):
             'name': 'Music Festival',
             'venue': 'Mumbai',
             'category': 'concert',
-            'date_time': (timezone.now() + timedelta(days=15)).isoformat(),
+            'date_time': (
+                timezone.now() + timedelta(days=15)
+            ).isoformat(),
             'ticket_price': '1000.00',
             'available_seats': 200
         }
@@ -262,6 +292,10 @@ class RegularUserEventCreateTest(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertEqual(Event.objects.count(), 0)
 
+
+# ==============================
+# ADMIN EVENT UPDATE TESTS
+# ==============================
 
 class AdminEventUpdateTest(TestCase):
 
@@ -313,9 +347,13 @@ class AdminEventUpdateTest(TestCase):
             self.event.name,
             'Advanced Python Conference'
         )
+
         self.assertEqual(self.event.venue, 'Mumbai')
 
 
+# ==============================
+# REGULAR USER UPDATE TESTS
+# ==============================
 
 class RegularUserEventUpdateTest(TestCase):
 
@@ -368,6 +406,9 @@ class RegularUserEventUpdateTest(TestCase):
         )
 
 
+# ==============================
+# ADMIN EVENT DELETE TESTS
+# ==============================
 
 class AdminEventDeleteTest(TestCase):
 
@@ -400,6 +441,10 @@ class AdminEventDeleteTest(TestCase):
         self.assertEqual(response.status_code, 204)
         self.assertEqual(Event.objects.count(), 0)
 
+
+# ==============================
+# REGULAR USER DELETE TESTS
+# ==============================
 
 class RegularUserEventDeleteTest(TestCase):
 
@@ -434,6 +479,10 @@ class RegularUserEventDeleteTest(TestCase):
             Event.objects.filter(id=self.event.id).exists()
         )
 
+
+# ==============================
+# ADD SEATS API TESTS
+# ==============================
 
 class AddSeatsAPITest(TestCase):
 

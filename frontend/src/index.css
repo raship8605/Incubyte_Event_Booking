@@ -9,3 +9,37 @@ body {
   margin: 0;
   font-family: Arial, sans-serif;
 }
+
+/* Login and Registration input styling */
+input,
+select,
+textarea {
+    color: #ffffff !important;
+    background-color: #25283b !important;
+    border: 1px solid #555873;
+}
+
+/* Placeholder text */
+input::placeholder,
+textarea::placeholder {
+    color: #a5a7bb !important;
+    opacity: 1;
+}
+
+/* Text while typing */
+input:focus,
+select:focus,
+textarea:focus {
+    color: #ffffff !important;
+    border-color: #A78BFA;
+    outline: none;
+}
+
+/* Browser autofill styling */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #ffffff !important;
+    -webkit-box-shadow: 0 0 0 1000px #25283b inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
